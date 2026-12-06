@@ -1,0 +1,4 @@
+﻿import type { InputMode } from '../domain';
+export function inferInput(text:string):Exclude<InputMode,'image'>{const value=text.trim();if(/^https?:\/\/\S+$/i.test(value)){try{new URL(value);return 'url'}catch{/* message */}}if(/(?:^|\n)(?:from|to|subject|received|date|reply-to):\s*.+/im.test(value))return 'email';return 'message'}
+export function classifyQr(value:string):'url'|'payment'|'text'{if(/^(?:upi|bitcoin|ethereum|payto|upiintent):/i.test(value.trim()))return 'payment';try{const url=new URL(value.trim());if(url.protocol==='http:'||url.protocol==='https:')return 'url'}catch{/* plain text */}return 'text'}
+export function combineEvidence(ocr:string,qr:string):string{const tail=qr?`Decoded QR payload: ${qr.slice(0,2000)}`:'';const room=Math.max(0,5000-tail.length-(tail?2:0));return [ocr.trim().slice(0,room),tail].filter(Boolean).join('\n\n')}

@@ -8,13 +8,13 @@ BEFORE. is a decision-support platform that helps people pause before a risky di
 
 “Scams often succeed because the message makes us act before we have time to think. BEFORE. changes that moment. See tomorrow. Protect today.
 
-I’ll choose a fictional job offer and run the local check, so the demo works even without an AI connection. BEFORE highlights the urgency and registration fee, then the Tribunal separates what we observed from the concern and a possible legitimate explanation.
+I’ll choose a fictional job offer and select Investigate without AI consent, so the demo works even without an AI connection. BEFORE highlights the urgency and registration fee, then the Tribunal separates what we observed from the concern and a possible legitimate explanation.
 
 Now the Future Simulator lets me compare paying the fee with independently verifying the employer. These are possible futures, not guaranteed outcomes. I can switch paths instantly without another AI request.
 
 The Decision Firewall turns the selected context into practical verification checkpoints. Completing them doesn’t prove the sender is safe, and BEFORE doesn’t block my transaction.
 
-If I already acted, Emergency Protocol provides steps for the incident, including contacting the provider and reporting financial cyber fraud in India. For real investigations, users may explicitly consent to Gemini analysis, including screenshots. BEFORE helps people understand consequences before they make a risky digital decision.”
+If I already acted, Emergency Protocol provides steps for the incident, including contacting the provider and reporting financial cyber fraud in India. For real investigations, users may explicitly consent to Groq analysis with Gemini fallback, including screenshots. BEFORE helps people understand consequences before they make a risky digital decision.”
 
 ## LinkedIn announcement draft
 

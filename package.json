@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/ocr-assets.mjs && tsc -b && vite build",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck --strict --types node server/handler.ts api/analyze.ts",
     "test": "vitest run",
     "postinstall": "node scripts/ocr-assets.mjs"
   },
@@ -17,6 +17,7 @@
     "@google/genai": "^3.7.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "@vitejs/plugin-react": "latest",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",
