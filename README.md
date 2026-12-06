@@ -92,3 +92,6 @@ The universal composer detects text, email headers and complete HTTP(S) URLs loc
 
 ### Decision-first assessment and URL X-ray
 The local assessment surfaces a suggested next step and shortcuts to evidence, Tribunal, possible futures and emergency help. URL X-ray parses the first HTTP(S) address locally and shows its actual hostname and structural indicators without opening it or checking reputation. It does not identify a registrable domain or establish legitimacy. Remove sensitive content before optional AI enhancement; pattern-based redaction is not provided.
+
+### Contextual local verdicts
+Local analysis distinguishes requests for credentials or payment from some common notifications and negations. Verdicts are qualitative and informational: likely legitimate does not verify a sender; inconclusive means more context is needed. Rules can miss deceptive wording or flag legitimate requests. AI results remain separately labeled and have not been evaluated by the synthetic local-engine suite. The suite in `src/lib/detectionEval.data.ts` contains 48 fictional examples, half held out; its small, synthetic results are not a production accuracy claim.
