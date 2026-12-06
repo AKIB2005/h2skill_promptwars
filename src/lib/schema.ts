@@ -1,0 +1,5 @@
+﻿import { z } from 'zod';
+export const evidenceSchema = z.object({ excerpt:z.string().max(500), indicator:z.string().max(200), explanation:z.string().max(1000) });
+export const assessmentSchema = z.object({ risk:z.enum(['low','moderate','high','critical','inconclusive']), summary:z.string().max(1500), categories:z.array(z.string().max(200)).max(12), evidence:z.array(evidenceSchema).max(20), techniques:z.array(z.string().max(300)).max(12), alternatives:z.array(z.string().max(500)).max(10), missing:z.array(z.string().max(500)).max(10), recommendations:z.array(z.string().max(500)).max(12), limitations:z.array(z.string().max(500)).max(10) });
+export type Assessment = z.infer<typeof assessmentSchema> & { source:'local heuristic'|'AI-assisted' };
+export const requestSchema = z.object({ mode:z.enum(['message','email','url']), content:z.string().trim().min(1).max(5000), consent:z.literal(true) }).strict().superRefine((value,ctx)=>{if(value.mode==='url'){try{const u=new URL(value.content);if(!['http:','https:'].includes(u.protocol))throw Error()}catch{ctx.addIssue({code:'custom',message:'Enter a complete HTTP or HTTPS URL.'})}}});

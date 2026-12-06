@@ -1,18 +1,24 @@
-# BEFORE.
+﻿# BEFORE.
 
-A decision firewall for investigating suspicious content, understanding manipulation and considering consequences before acting. Its differentiator is an interactive consequence simulation paired with a foundation for evidence-based investigation.
+BEFORE is a decision firewall for suspicious content. It combines transparent local signal extraction with optional Gemini reasoning and an interactive fictional consequence simulator. Its visual system uses a Swiss editorial grid, paper/carbon surfaces, vermilion, Space Grotesk, Geist and IBM Plex Mono.
 
-## Setup
+## Local development
 
 ```sh
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-React, TypeScript, Vite, Motion, Lucide and CSS design tokens power Phase 1. Run `npm run typecheck`, `npm test`, and `npm run build` to verify.
+Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable Gemini. Vite provides a local `/api/analyze` middleware; restart after changing environment variables. The key is server-only and must never use a `VITE_` prefix. Without a key, the API returns explicitly labeled local heuristic results; the local-check button works entirely in the browser.
 
-## Status and privacy
+## Deployment
 
-Phase 1 includes a fictional simulator, investigation input, general decision guidance, emergency guidance and a structured tribunal preview. The AI engine is not connected; no results are generated. Submitted content is held only in the current page state, not permanently stored, and URLs are never fetched. No account is required. Theme preference alone is stored locally.
+Deploy the Vite project to Vercel with its `api/analyze.ts` serverless function. Configure the environment variables in Vercel and select a model available to your key. The in-memory rate limiter is best-effort per instance, not a distributed production quota; use platform-level protection before public production use.
 
-Future AI integration should use a secure Vercel serverless function with server-side secrets and explicit disclosure before sending content to a provider. No database, authentication or analytics is included. Never place API keys in client code.
+## Security and limitations
+
+Consent is required before submitting text to Gemini. Remove passwords, OTPs, financial details and other secrets. No account or permanent content storage is used by this application; the provider receives submitted content when enabled and may process it under its terms. No suspicious URL is opened, resolved or checked for reputation. Local patterns and AI output are fallible indicators, not proof of fraud or safety. The model treats content as untrusted data, but prompt-injection resistance cannot be guaranteed. No sensitive input is intentionally logged.
+
+Text, email and URLs are supported. Image selection remains a preview foundation; image analysis, a full AI Tribunal and dynamic simulations are reserved for a later phase.
