@@ -40,3 +40,5 @@ No submission has been made.
 ## Phase 7C additions
 
 Scam Anatomy links exact observed phrases to explanations. The Decision Firewall adds relevant verification guidance, and an on-device summary can be copied or printed without including original excerpts by default. These features do not verify a sender or guarantee an outcome. Live Gemini screenshot enhancement remains unverified because the provider returned a quota error.
+
+**Decision-first experience:** Results highlight a suggested next action, with shortcuts to evidence, Tribunal, possible futures and recovery. A local URL X-ray shows hostname and structural indicators without visiting or verifying the site. AI enhancement remains optional and consent-based; screenshots and OCR stay local unless the user explicitly chooses external processing.

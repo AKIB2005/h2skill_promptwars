@@ -89,3 +89,6 @@ Local analysis appears immediately. With consent, Groq processes text via GPT-OS
 ## Smart input and QR privacy
 
 The universal composer detects text, email headers and complete HTTP(S) URLs locally; the user can correct the detected type. Uploaded or pasted PNG, JPEG and WebP images are processed automatically with local OCR and a lazy-loaded QR worker. Decoded QR payloads are shown as non-clickable text and are not opened or verified. Local checks may use OCR text and the decoded payload; OCR and QR recognition can fail or misread content. Clipboard access is requested only after a click or paste gesture. AI enhancement still requires explicit consent and defaults to sending extracted text rather than the image when available.
+
+### Decision-first assessment and URL X-ray
+The local assessment surfaces a suggested next step and shortcuts to evidence, Tribunal, possible futures and emergency help. URL X-ray parses the first HTTP(S) address locally and shows its actual hostname and structural indicators without opening it or checking reputation. It does not identify a registrable domain or establish legitimacy. Remove sensitive content before optional AI enhancement; pattern-based redaction is not provided.
