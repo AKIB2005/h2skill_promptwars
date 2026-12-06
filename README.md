@@ -21,8 +21,12 @@ Deploy the Vite project to Vercel with its `api/analyze.ts` serverless function.
 
 Consent is required before submitting text to Gemini. Remove passwords, OTPs, financial details and other secrets. No account or permanent content storage is used by this application; the provider receives submitted content when enabled and may process it under its terms. No suspicious URL is opened, resolved or checked for reputation. Local patterns and AI output are fallible indicators, not proof of fraud or safety. The model treats content as untrusted data, but prompt-injection resistance cannot be guaranteed. No sensitive input is intentionally logged.
 
-Text, email and URLs are supported. Image selection remains a preview foundation; image analysis is not available. Each assessment now includes Tribunal perspectives and illustrative decision branches in the same request. The simulator switches branches locally without further API calls. Local-check branches are generic, deterministic guidance rather than personalized predictions.
+Text, email, URLs and consented screenshots are supported. PNG, JPEG and WebP files up to 5 MB are decoded and compressed locally before upload; the server validates and decodes image bytes again, keeping requests under the deployment body limit. Screenshot analysis requires Gemini; if unavailable, manually enter visible text for a local check. Each assessment now includes Tribunal perspectives and illustrative decision branches in the same request. The simulator switches branches locally without further API calls. Local-check branches are generic, deterministic guidance rather than personalized predictions.
 
 ## Decision checkpoint and recovery
 
 The investigation-aware Decision Firewall provides client-side checklists and does not block transactions. Completion is not proof of safety. Recovery selections remain in the browser and produce incident-specific guidance, including India’s official cybercrime reporting options. No recovery or checklist interactions make AI requests. Deterministic futures are category-aware illustrations, not predictions.
+
+## Screenshot privacy
+
+Screenshots may contain sensitive information. Remove private details before consenting. Image data is held in memory and sent to Gemini only for a consented request; it is not permanently stored by this application. Screenshot text may be misread. QR codes are not decoded and destinations are not verified or opened. Server-side image validation uses Sharp; deployment must support its native runtime dependency.
