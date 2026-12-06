@@ -1,97 +1,244 @@
-# BEFORE.
+﻿<div align="center">
+  <img src="docs/readme-assets/hero.gif" alt="BEFORE. See tomorrow. Protect today. An AI-powered human decision firewall; a decision branches toward reaction or verification." width="100%">
+  <br><a href="docs/readme-assets/hero-static.png">View static banner</a>
+</div>
 
-**See tomorrow. Protect today.**
+<div align="center">
 
-BEFORE. is a digital decision-support experience built for the PromptWars × Sphoorthy Engineering College hackathon. Suspicious messages often create urgency before a person can check the facts. BEFORE helps people examine the signals and explore possible consequences **before** acting—not just classify a message.
+**A moment to understand the risk. A better-informed next step.**
 
-## Five modules
+`React` · `TypeScript` · `Vite` · `Groq + Gemini` · `Tesseract.js` · `Vitest`
 
-1. **Threat Intelligence** — investigate a message, email, URL, or screenshot with local signals and optional Groq analysis with Gemini fallback.
-2. **AI Tribunal** — compare observations, concerns and legitimate alternatives in a single assessment. Perspectives are not independent agents.
-3. **Future Simulator** — explore hypothetical decision branches and their possible consequences. Branch interactions run locally.
-4. **Decision Firewall** — use an investigation-aware verification checklist. This is decision support, not a technical transaction blocker.
-5. **Emergency Protocol** — get incident-specific recovery steps, including India’s cybercrime reporting portal and financial-fraud helpline.
+[Explore the experience](#the-experience) · [See the architecture](#architecture) · [Run locally](#run-locally) · [Evaluation](#local-detection-evaluation) · [Limitations](#privacy-and-limitations)
 
-## How it works
+</div>
+
+---
+
+
+## The moment before matters
+
+A suspicious message may ask someone to pay, open a link, share a code or install an app before they have time to think. **BEFORE.** helps people inspect that request, understand observed signals and explore possible consequences before acting. It is for anyone facing an unfamiliar digital request—especially when urgency makes independent verification harder.
+
+> **Detection → Explanation → Consequence exploration → Safer decision**
+
+This is decision support, not a technical transaction blocker, a verified identity service or a guarantee of safety. Built for **PromptWars × Sphoorthy Engineering College**.
+
+## The problem
+
+Phishing, suspicious emails, fake job offers, fraudulent websites, malicious QR codes and payment scams often combine social engineering with a plausible-looking request. A warning alone may not explain *why* a message is concerning or *what to do next*. BEFORE. connects the initial signal to evidence, hypothetical alternatives, verification steps and recovery guidance.
+
+## The experience
+
+| Step | What it does | Why it helps |
+| --- | --- | --- |
+| **Universal smart input** | Paste or drop a message, email, URL or PNG/JPEG/WebP screenshot. The composer detects input type locally; users can correct it. Clipboard access follows a user action. | Start without choosing a scam category. |
+| **Local OCR + QR** | English Tesseract.js OCR and QR decoding run in browser workers. Review and edit extracted text; decoded payloads are shown as non-clickable text. | A local assessment can be available without uploading the image. |
+| **Threat Intelligence** | Context-sensitive local rules produce a qualitative verdict, evidence and suggested next action. Optional AI enhancement is consent-based. | See what needs attention immediately, even when AI is unavailable. |
+| **Scam Anatomy** | Select exact phrases found in submitted or reviewed text to see explanations. | Separate observed words from inferred concerns. |
+| **AI Tribunal** | One assessment presents observations, concerns, counterpoints and a considered conclusion. | Consider a legitimate interpretation as well as a suspicious one. These are not independent agents. |
+| **Future Simulator** | Choose and compare client-side branches for the current investigation. | Explore consequences before acting; outcomes are hypothetical, not predictions. |
+| **Decision Firewall** | Context-aware verification checkpoints and safer alternatives respond to the investigation and selected branch. | Turn concern into practical checks. Completing a checklist does not prove safety. |
+| **URL X-Ray** | Locally parses an HTTP(S) URL and displays its actual hostname and structural indicators. | Inspect the structure without opening the destination or asserting its reputation. |
+| **Emergency Protocol** | Offers incident-specific recovery actions and links to India's cybercrime portal and 1930 financial-fraud helpline. | Find the next step if someone has already acted; recovery is not guaranteed. |
+| **Private summary** | Generates a copyable or printable summary locally, excluding original content and excerpts by default. | Share a concise assessment after reviewing it. |
+
+The interface supports responsive layouts, light and dark themes, keyboard focus and reduced-motion preferences. OCR and QR results may be incomplete or incorrect.
+
+### Product in use
+
+Real application captures using a fictional bank-phishing example. No live AI request was needed.
+
+| Landing | Assessment and next action |
+| --- | --- |
+| ![BEFORE landing page with decision-path illustration](docs/readme-assets/landing.png) | ![Local assessment for a fictional bank-phishing example](docs/readme-assets/assessment.png) |
+
+![Future Simulator showing a selected hypothetical decision path](docs/readme-assets/futures.png)
+
+## Investigation workflow
 
 ```mermaid
 flowchart LR
-  A[Message, URL or screenshot] --> B[Consent and validation]
-  B --> C[Local signal extraction]
-  C --> D{AI requested?}
-  D -->|Yes, with consent| E[Vercel function → Groq → Gemini fallback]
-  D -->|No or no text API key| F[Local heuristic assessment]
-  E --> G[Validated assessment]
-  F --> G
-  G --> H[Evidence and Tribunal]
-  H --> I[Hypothetical futures]
-  I --> J[Decision Firewall]
-  J --> K[Emergency Protocol if needed]
+  A[Message, email or URL] --> L[Local analysis]
+  I[Screenshot] --> O[Local English OCR]
+  I --> Q[Local QR decoding]
+  O --> L
+  Q --> L
+  L --> R[Local assessment]
+  R --> C{Explicit AI consent?}
+  C -->|Optional| AI[AI enhancement]
+  C -->|No| E[Evidence and Tribunal]
+  AI --> E
+  E --> F[Hypothetical futures]
+  F --> D[Decision Firewall]
+  D --> H[Emergency help if needed]
 ```
 
-Screenshot text can be recognized locally in English and reviewed before a local check; optional visual analysis requires an AI provider. Screenshots are decoded and compressed in the browser and validated again on the server. Links and QR destinations are not opened, resolved, or reputation-checked.
+## Architecture
+
+Local results appear first. With explicit consent, the server requests **Groq first**, then may try **Gemini sequentially** for eligible timeout, quota or availability failures if configured and time remains. Providers are not called simultaneously. Invalid configuration, authentication or invalid responses do not trigger that fallback. The local assessment remains available if enhancement fails.
+
+```mermaid
+flowchart TB
+  subgraph Device[On the device]
+    Input[Composer] --> OCR[OCR and QR workers]
+    Input --> Local[Local signal analysis]
+    OCR --> Local
+    Local --> Result[Immediate local result]
+    Result --> UI[Evidence, futures and checklist]
+  end
+  Result --> Consent{Explicit consent}
+  Consent -->|Yes| API[Same-origin server API]
+  API --> Groq[Groq primary]
+  Groq -->|Eligible failure and time remains| Gemini[Gemini fallback]
+  Groq --> Validate[Structured response validation]
+  Gemini --> Validate
+  Validate -->|Valid| UI
+  API -->|Failure| Result
+```
+
+**Privacy boundary:** OCR, QR decoding, local assessment, branch selection, checklists and summary generation run on the device. After consent, the selected text or screenshot can be sent to Groq and, on eligible fallback, Google Gemini. Reviewed OCR text and decoded QR payload are preferred when available; visual analysis sends the screenshot only when selected or necessary. Provider terms apply. Remove sensitive information before requesting AI; text editing does not redact an image.
+
+### Future Simulator: the decision, not a prediction
+
+```mermaid
+flowchart LR
+  A[Suspicious request] --> B[Follow request]
+  A --> C[Verify independently]
+  B --> D[Possible exposure or loss]
+  C --> E[Possible clarification before action]
+  D --> F[Consider safer next step]
+  E --> F
+```
+
+Every branch is illustrative. BEFORE. does not assign probabilities, predict the future or guarantee a particular outcome.
+
+## Local detection evaluation
+
+![Grouped horizontal bar chart comparing held-out local-engine metrics before and after; all classification metrics exclude abstentions and ambiguous examples.](docs/readme-assets/evaluation.png)
+
+A **48-example fictional suite** contains 24 tuning and 24 held-out examples. Fraud is the positive class. Accuracy, precision, recall, F1 and specificity are calculated only on classified fraud/benign cases; **inconclusive cases and ambiguous examples are excluded**. Coverage reports the fraction of the 16 labeled held-out fraud/benign examples classified. The baseline is the recorded Phase 8C.1 run; the current held-out counts can be reproduced with the evaluation test.
+
+| Held-out metric | Before | After |
+| --- | ---: | ---: |
+| Accuracy | 87.5% | 100% |
+| Precision | 87.5% | 100% |
+| Recall | 100% | 100% |
+| F1 score | 93.3% | 100% |
+| Specificity | 0% | 100% |
+| Classification coverage | 50% (8/16) | 87.5% (14/16) |
+| Overall abstentions | 14/24 | 8/24 |
+| Confusion matrix (TP / FP / TN / FN) | 7 / 1 / 0 / 0 | 8 / 0 / 6 / 0 |
+
+In the updated held-out run, **two benign examples abstained** and two ambiguous examples—“Can you pay the fee?” and a shortened-link update—were classified as suspicious. The sample is small and synthetic: **these numbers are not real-world accuracy, do not measure AI-provider performance, and do not establish safety.**
+
+<details>
+<summary>Reproduce the current evaluation</summary>
+
+```sh
+npx vitest run src/lib/detectionEval.test.ts --reporter=verbose
+```
+
+See [the labeled cases](src/lib/detectionEval.data.ts) and [evaluation code](src/lib/detectionEval.test.ts). The old detector is not preserved as an executable baseline in this suite.
+
+</details>
 
 ## Technology
 
-React, strict TypeScript, Vite, Motion, Lucide, Zod, Vitest, Sharp, and the official Google GenAI SDK. Swiss editorial styling uses Space Grotesk, Geist and IBM Plex Mono.
+| Layer | Implemented technologies |
+| --- | --- |
+| Interface | React 19, TypeScript, Vite, Motion, Lucide; Space Grotesk, Geist and IBM Plex Mono |
+| Local image intelligence | Tesseract.js 7, English language data, jsQR, Web Workers |
+| AI and API | Groq API via server-side fetch; Google GenAI SDK; Zod structured-response validation; Sharp image validation |
+| Quality and hosting | Vitest, TypeScript, Vercel serverless function |
 
-## Local setup
+Versions above follow the ranges in [package.json](package.json); consult the lockfile for installed versions.
 
-Use Node.js 22 and npm:
+## Run locally
+
+**Prerequisites:** Node.js 22.x, npm and Git.
 
 ```sh
+git clone https://github.com/AKIB2005/h2skill_promptwars.git
+cd h2skill_promptwars
 npm ci
-# Copy .env.example to .env.local and configure the variables below
+# Copy .env.example to .env.local, then edit only the values you need.
 npm run dev
-npm test
-npm run typecheck
-npm run build
 ```
 
-Set `GROQ_API_KEY` and `GROQ_TEXT_MODEL=openai/gpt-oss-20b`, `GROQ_VISION_MODEL=qwen/qwen3.8-27b` in `.env.local`. Configure `GROQ_BASE_URL=https://api.groq.com/openai/v1`, `GROQ_REASONING_EFFORT=low`, `GROQ_MAX_COMPLETION_TOKENS=2048`, and `GROQ_TIMEOUT_MS=15000`. Optionally set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-4-hydrogen` for fallback. Never use a `VITE_` prefix for either key. Restart the development server after changing environment values. Without Groq configuration, local text and local OCR remain available; no external provider is contacted. Provider failures leave the local check available.
+PowerShell: `Copy-Item .env.example .env.local`. `npm ci` prepares self-hosted OCR worker, core and English language assets. Restart the development server after changing environment variables.
 
-## Vercel deployment
+<details>
+<summary>Environment configuration</summary>
 
-Import the repository and select the **Vite** framework preset. Set the project root to this repository, install command `npm ci`, build command `npm run build`, output directory `dist`, and Node.js 22.x. Set the Groq variables above as server environment variables (mark `GROQ_API_KEY` sensitive); optionally set sensitive `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-4-hydrogen` for fallback in the intended environments. Do not put either secret in client-side variables. Redeploy after changing environment settings.
+Start from [.env.example](.env.example). Keep credentials server-side: never prefix keys with `VITE_` or commit `.env.local`.
 
-`api/analyze.ts` is the Node.js serverless endpoint; `vercel.json` requests a 75-second maximum duration. The shared provider deadline is 60 seconds, the Groq budget defaults to 15 seconds, and the browser timeout is 70 seconds. Confirm your plan and function settings permit that duration. The application caps JSON requests at 2.5 MB, below Vercel’s standard 4.5 MB function payload limit. Sharp must install its compatible Linux native binary during deployment; do not copy local `node_modules`. The app currently uses hash navigation and needs no SPA deep-link rewrite. Verify the deployed API and native image decode after deployment.
+| Variable | Purpose / example |
+| --- | --- |
+| `GROQ_API_KEY` | Server-side Groq credential; leave empty for local-only use |
+| `GROQ_TEXT_MODEL` | `openai/gpt-oss-20b` |
+| `GROQ_VISION_MODEL` | `qwen/qwen3.8-27b` |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `GROQ_REASONING_EFFORT` | `low` |
+| `GROQ_MAX_COMPLETION_TOKENS` | `2048` |
+| `GROQ_TIMEOUT_MS` | `15000` |
+| `GEMINI_API_KEY` | Optional server-side fallback credential |
+| `GEMINI_MODEL` | `gemini-4-hydrogen` |
 
-## Privacy and security
+Provider/model availability and quota depend on the project. Without configured AI, local text analysis, OCR and QR processing remain available.
 
-No authentication, database, analytics or permanent submission storage is implemented. Only the theme preference is stored locally. Explicit consent is required before content is transmitted to the AI endpoint; Groq receives submitted content after consent; if Groq temporarily fails, Google Gemini may receive it as a fallback under the same explicit consent, subject to each provider’s terms. Remove passwords, OTPs, financial information and other sensitive details. Do not submit real secrets to a demo.
+</details>
 
-The server validates request shape, body size, image format and decoding, applies a timeout, and avoids intentionally logging submitted content. User content and image text are treated as untrusted evidence. Prompt injection and AI mistakes remain possible. In-memory rate limiting is **per instance**, can reset, and is not distributed abuse protection. Add platform-level protection and appropriate privacy controls before public production use.
+```sh
+npm test                 # unit and synthetic evaluation tests
+npm run typecheck        # application and server types
+npm run build            # production build in dist/
+```
 
-## Demo for judges
+### Demonstration
 
-1. Choose **Try a demo** and select a fictional example in the investigation workspace.
-2. Select **Investigate** without enabling AI consent—no key or provider availability is required.
-3. Review evidence and Tribunal perspectives.
-4. Choose and compare possible futures; they are illustrations, not predictions.
-5. Continue to the Decision Firewall and check verification steps.
-6. If someone has already acted, open Emergency Protocol for action-specific guidance.
+1. Select **Try a demo**, or choose a fictional example in the composer.
+2. Select **Investigate** without AI consent to see the local assessment.
+3. Inspect evidence and the Tribunal; compare hypothetical futures.
+4. Open the Decision Firewall and review its checkpoints.
+5. If an action has already occurred, open Emergency Protocol.
 
-## Limitations and roadmap
+## Deploy to Vercel
 
-Local indicators can miss scams or flag legitimate messages. AI output can be wrong; screenshot text may be misread. Risk labels are not calibrated probabilities. BEFORE cannot block transactions, guarantee detection or recovery, or predict the future. Provider availability, quota and latency vary. The deployed function, Linux Sharp binary and live multimodal assessment must be verified in the target Vercel environment. Future work may include stronger abuse protection, accessibility audits, broader localization and validated integrations—without implying those capabilities exist today.
+Import the repository, choose the **Vite** preset and use repository root, Node.js **22.x**, install command `npm ci`, build command `npm run build` and output directory `dist`. Configure the desired variables above for the intended environments; mark API keys sensitive and never expose them as client variables. Redeploy after changes.
 
-Built for **PromptWars × Sphoorthy Engineering College**.
-## Local screenshot OCR
+[api/analyze.ts](api/analyze.ts) is the Node serverless endpoint. [vercel.json](vercel.json) requests a **75-second** function duration; confirm that the selected hosting plan supports it. The shared provider deadline is 60 seconds, Groq defaults to 15 seconds, and the browser timeout is 70 seconds. Requests are capped at 2.5 MB by the application. Install Sharp's compatible Linux binary in the deployment environment rather than copying local `node_modules`. The app uses hash navigation. Verify provider availability and image decoding in the actual deployment.
 
-English screenshot text can be recognized locally with Tesseract.js in a Web Worker, reviewed and corrected before the local assessment. OCR runs on the device; it can be inaccurate or miss text. The worker, WebAssembly core and English data are self-hosted from generated `public/ocr/` assets during `npm ci` and builds. OCR is lazy-loaded; language-data caching is disabled. Images and extracted content are not intentionally stored. AI visual enhancement remains optional and requires explicit consent for Groq and possible Gemini fallback.
-## Evidence inspection and private summaries
+<details>
+<summary>Repository map</summary>
 
-Scam Anatomy highlights only exact matches in the current message or reviewed OCR text, and explains why a signal may matter. An unmatched visual AI finding cannot be highlighted as verified text. The Decision Firewall offers context-specific verification steps and an optional copyable response; disengagement and independent verification are preferred. The locally generated summary excludes original content and excerpts by default, and can be copied or printed through the browser. Review it before sharing. Future Simulator outcomes remain hypothetical.
+```text
+src/features/results/    Investigation, evidence, Tribunal and futures
+src/lib/                Local detection, OCR, QR, safety, schema and tests
+server/                 Provider orchestration, validation and prompts
+api/                    Vercel serverless endpoint
+scripts/                OCR asset preparation
+public/                 Static assets and generated OCR resources
+```
 
-## Hybrid provider behavior
+</details>
 
-Local analysis appears immediately. With consent, Groq processes text via GPT-OSS 20B or explicitly selected screenshots via Qwen 3.8 27B. Reviewed OCR text is preferred over image transmission when available. On timeout, quota or provider availability errors only, Gemini is attempted sequentially if configured and time remains; authentication, configuration and invalid-response failures do not trigger fallback. Responses are schema-validated. Logs contain only provider, status category and timing—not submitted content. Provider limits and availability may vary.
-## Smart input and QR privacy
+## Privacy and limitations
 
-The universal composer detects text, email headers and complete HTTP(S) URLs locally; the user can correct the detected type. Uploaded or pasted PNG, JPEG and WebP images are processed automatically with local OCR and a lazy-loaded QR worker. Decoded QR payloads are shown as non-clickable text and are not opened or verified. Local checks may use OCR text and the decoded payload; OCR and QR recognition can fail or misread content. Clipboard access is requested only after a click or paste gesture. AI enhancement still requires explicit consent and defaults to sending extracted text rather than the image when available.
+- No authentication, database or permanent investigation-content storage is implemented. The theme preference is stored locally.
+- Explicit consent precedes external AI processing. Credentials are read server-side; messages and screenshot content are treated as untrusted evidence, not instructions.
+- Suspicious URLs and decoded QR destinations are never automatically opened. BEFORE. does not independently verify senders, domain ownership or live website reputation.
+- English OCR may miss or misread text; QR recognition may fail. AI can be wrong or manipulated, and provider quota, availability and latency vary.
+- Local rules can miss scams or flag legitimate messages. Verdicts are not calibrated probabilities; “likely legitimate” is not verified safe.
+- In-memory rate limiting is per instance and is not distributed abuse protection. Prompt injection remains possible. Review platform protection and privacy requirements before public production use.
+- BEFORE. cannot intercept transactions, guarantee fraud detection or account recovery, or predict outcomes.
 
-### Decision-first assessment and URL X-ray
-The local assessment surfaces a suggested next step and shortcuts to evidence, Tribunal, possible futures and emergency help. URL X-ray parses the first HTTP(S) address locally and shows its actual hostname and structural indicators without opening it or checking reputation. It does not identify a registrable domain or establish legitimacy. Remove sensitive content before optional AI enhancement; pattern-based redaction is not provided.
+---
 
-### Contextual local verdicts
-Local analysis distinguishes requests for credentials or payment from some common notifications and negations. Verdicts are qualitative and informational: likely legitimate does not verify a sender; inconclusive means more context is needed. Rules can miss deceptive wording or flag legitimate requests. AI results remain separately labeled and have not been evaluated by the synthetic local-engine suite. The suite in `src/lib/detectionEval.data.ts` contains 48 fictional examples, half held out; its small, synthetic results are not a production accuracy claim.
+<div align="center">
+
+**See tomorrow. Protect today.**
+
+A better decision starts with a moment to pause.
+
+</div>
