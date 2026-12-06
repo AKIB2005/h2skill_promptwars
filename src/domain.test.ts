@@ -1,0 +1,4 @@
+import { describe, expect, it } from 'vitest';
+import { branches, validateInput } from './domain';
+describe('investigation validation', () => { it('requires content and a complete web URL', () => { expect(validateInput('message',' ')).toBeTruthy(); expect(validateInput('url','javascript:alert(1)')).toBeTruthy(); expect(validateInput('url','https://example.com')).toBeNull(); }); it('checks image type and size', () => { expect(validateInput('image','',new File(['x'],'x.txt',{type:'text/plain'}))).toBeTruthy(); expect(validateInput('image','',new File(['x'],'x.png',{type:'image/png'}))).toBeNull(); }); });
+describe('simulation', () => { it('provides distinct consequences and guidance for each choice', () => { expect(new Set(branches.map(b=>b.id)).size).toBe(3); expect(branches.every(b=>b.consequence && b.guidance)).toBe(true); }); });
