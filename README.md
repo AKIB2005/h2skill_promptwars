@@ -1,4 +1,4 @@
-﻿# BEFORE.
+# BEFORE.
 
 **See tomorrow. Protect today.**
 
@@ -29,7 +29,7 @@ flowchart LR
   J --> K[Emergency Protocol if needed]
 ```
 
-Screenshot analysis requires Gemini; users can manually enter visible text for a local check. Screenshots are decoded and compressed in the browser and validated again on the server. Links and QR destinations are not opened, resolved, or reputation-checked.
+Screenshot text can be recognized locally in English and reviewed before a local check; optional visual analysis requires Gemini. Screenshots are decoded and compressed in the browser and validated again on the server. Links and QR destinations are not opened, resolved, or reputation-checked.
 
 ## Technology
 
@@ -65,7 +65,7 @@ The server validates request shape, body size, image format and decoding, applie
 ## Demo for judges
 
 1. Choose **Try a demo** and select a fictional example in the investigation workspace.
-2. Select **Run local check**—no key or provider availability is required.
+2. Select **Local check only**—no key or provider availability is required.
 3. Review evidence and Tribunal perspectives.
 4. Choose and compare possible futures; they are illustrations, not predictions.
 5. Continue to the Decision Firewall and check verification steps.
@@ -76,3 +76,9 @@ The server validates request shape, body size, image format and decoding, applie
 Local indicators can miss scams or flag legitimate messages. AI output can be wrong; screenshot text may be misread. Risk labels are not calibrated probabilities. BEFORE cannot block transactions, guarantee detection or recovery, or predict the future. Provider availability, quota and latency vary. The deployed function, Linux Sharp binary and live multimodal assessment must be verified in the target Vercel environment. Future work may include stronger abuse protection, accessibility audits, broader localization and validated integrations—without implying those capabilities exist today.
 
 Built for **PromptWars × Sphoorthy Engineering College**.
+## Local screenshot OCR
+
+English screenshot text can be recognized locally with Tesseract.js in a Web Worker, reviewed and corrected before the local assessment. OCR runs on the device; it can be inaccurate or miss text. The worker, WebAssembly core and English data are self-hosted from generated `public/ocr/` assets during `npm ci` and builds. OCR is lazy-loaded; language-data caching is disabled. Images and extracted content are not intentionally stored. AI visual enhancement remains optional and requires separate consent.
+## Evidence inspection and private summaries
+
+Scam Anatomy highlights only exact matches in the current message or reviewed OCR text, and explains why a signal may matter. An unmatched visual AI finding cannot be highlighted as verified text. The Decision Firewall offers context-specific verification steps and an optional copyable response; disengagement and independent verification are preferred. The locally generated summary excludes original content and excerpts by default, and can be copied or printed through the browser. Review it before sharing. Future Simulator outcomes remain hypothetical.

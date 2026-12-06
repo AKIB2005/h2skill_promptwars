@@ -5,21 +5,24 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/ocr-assets.mjs && tsc -b && vite build",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "node scripts/ocr-assets.mjs"
   },
   "dependencies": {
     "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
     "@google/genai": "^3.7.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
     "typescript": "~5.8.3",
     "vite": "latest",
     "zod": "^4.6.7"

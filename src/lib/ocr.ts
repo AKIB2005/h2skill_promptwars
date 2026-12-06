@@ -1,0 +1,6 @@
+﻿import type { Worker as OCRWorker } from 'tesseract.js';
+export async function recognizeImage(file:File,onProgress:(status:string,progress:number)=>void,onWorker:(worker:OCRWorker)=>void):Promise<string>{
+ const bitmap=await createImageBitmap(file);let canvas:HTMLCanvasElement;
+ try{if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>24000000)throw Error('Image dimensions are too large.');const scale=Math.min(2,Math.max(1,1400/bitmap.width),2200/Math.max(bitmap.width,bitmap.height));canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image processing is unavailable.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)}finally{bitmap.close()}
+ const {createWorker}=await import('tesseract.js');const root=new URL('ocr/',document.baseURI).href;const worker=await createWorker('eng',1,{workerPath:root+'worker.min.js',corePath:root+'tesseract-core-lstm.wasm.js',langPath:root,cacheMethod:'none',workerBlobURL:false,logger:m=>onProgress(m.status,m.progress)});onWorker(worker);try{return (await worker.recognize(canvas)).data.text.trim()}finally{await worker.terminate()}
+}

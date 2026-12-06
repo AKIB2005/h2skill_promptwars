@@ -1,4 +1,4 @@
-﻿# Hackathon submission materials
+# Hackathon submission materials
 
 ## Project description
 
@@ -36,3 +36,7 @@ Live demo: [add public deployment URL after deployment]
 - Public LinkedIn post URL: pending user publication.
 
 No submission has been made.
+
+## Phase 7C additions
+
+Scam Anatomy links exact observed phrases to explanations. The Decision Firewall adds relevant verification guidance, and an on-device summary can be copied or printed without including original excerpts by default. These features do not verify a sender or guarantee an outcome. Live Gemini screenshot enhancement remains unverified because the provider returned a quota error.
