@@ -1,4 +1,4 @@
-﻿# BEFORE.
+# BEFORE.
 
 BEFORE is a decision firewall for suspicious content. It combines transparent local signal extraction with optional Gemini reasoning and an interactive fictional consequence simulator. Its visual system uses a Swiss editorial grid, paper/carbon surfaces, vermilion, Space Grotesk, Geist and IBM Plex Mono.
 
@@ -11,11 +11,11 @@ npm test
 npm run build
 ```
 
-Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable Gemini. Vite provides a local `/api/analyze` middleware; restart after changing environment variables. The key is server-only and must never use a `VITE_` prefix. Without a key, the API returns explicitly labeled local heuristic results; the local-check button works entirely in the browser.
+Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable Gemini. The default is `gemini-4-hydrogen`; a model appearing in the SDK listing does not guarantee quota or availability. Vite provides a local `/api/analyze` middleware; restart after changing environment variables. The key is server-only and must never use a `VITE_` prefix. Without a key, the API returns explicitly labeled local heuristic results; the local-check button works entirely in the browser.
 
 ## Deployment
 
-Deploy the Vite project to Vercel with its `api/analyze.ts` serverless function. Configure the environment variables in Vercel and select a model available to your key. The in-memory rate limiter is best-effort per instance, not a distributed production quota; use platform-level protection before public production use.
+Deploy the Vite project to Vercel with its `api/analyze.ts` serverless function. Configure the environment variables in Vercel and select a model available to your key. The provider timeout is 60 seconds, the browser timeout is 70 seconds, and the function requests a 75-second maximum duration; ensure your Vercel plan and function settings support it. The in-memory rate limiter is best-effort per instance, not a distributed production quota; use platform-level protection before public production use.
 
 ## Security and limitations
 
