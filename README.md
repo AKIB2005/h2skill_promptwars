@@ -1,32 +1,78 @@
-# BEFORE.
+﻿# BEFORE.
 
-BEFORE is a decision firewall for suspicious content. It combines transparent local signal extraction with optional Gemini reasoning and an interactive fictional consequence simulator. Its visual system uses a Swiss editorial grid, paper/carbon surfaces, vermilion, Space Grotesk, Geist and IBM Plex Mono.
+**See tomorrow. Protect today.**
 
-## Local development
+BEFORE. is a digital decision-support experience built for the PromptWars × Sphoorthy Engineering College hackathon. Suspicious messages often create urgency before a person can check the facts. BEFORE helps people examine the signals and explore possible consequences **before** acting—not just classify a message.
+
+## Five modules
+
+1. **Threat Intelligence** — investigate a message, email, URL, or screenshot with local signals and optional Gemini analysis.
+2. **AI Tribunal** — compare observations, concerns and legitimate alternatives in a single assessment. Perspectives are not independent agents.
+3. **Future Simulator** — explore hypothetical decision branches and their possible consequences. Branch interactions run locally.
+4. **Decision Firewall** — use an investigation-aware verification checklist. This is decision support, not a technical transaction blocker.
+5. **Emergency Protocol** — get incident-specific recovery steps, including India’s cybercrime reporting portal and financial-fraud helpline.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Message, URL or screenshot] --> B[Consent and validation]
+  B --> C[Local signal extraction]
+  C --> D{AI requested?}
+  D -->|Yes, with consent| E[Vercel function → Gemini]
+  D -->|No or no text API key| F[Local heuristic assessment]
+  E --> G[Validated assessment]
+  F --> G
+  G --> H[Evidence and Tribunal]
+  H --> I[Hypothetical futures]
+  I --> J[Decision Firewall]
+  J --> K[Emergency Protocol if needed]
+```
+
+Screenshot analysis requires Gemini; users can manually enter visible text for a local check. Screenshots are decoded and compressed in the browser and validated again on the server. Links and QR destinations are not opened, resolved, or reputation-checked.
+
+## Technology
+
+React, strict TypeScript, Vite, Motion, Lucide, Zod, Vitest, Sharp, and the official Google GenAI SDK. Swiss editorial styling uses Space Grotesk, Geist and IBM Plex Mono.
+
+## Local setup
+
+Use Node.js 22 and npm:
 
 ```sh
-npm install
+npm ci
+# Copy .env.example to .env.local and configure the variables below
 npm run dev
 npm test
+npm run typecheck
 npm run build
 ```
 
-Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable Gemini. The default is `gemini-4-hydrogen`; a model appearing in the SDK listing does not guarantee quota or availability. Vite provides a local `/api/analyze` middleware; restart after changing environment variables. The key is server-only and must never use a `VITE_` prefix. Without a key, the API returns explicitly labeled local heuristic results; the local-check button works entirely in the browser.
+Set `GEMINI_API_KEY` to your server-side key and `GEMINI_MODEL=gemini-4-hydrogen` in `.env.local`. Never use a `VITE_` prefix for the key. Restart the development server after changing environment values. Without a key, text requests can use the clearly labeled local heuristic; screenshots require AI. Provider failures also leave the local check available.
 
-## Deployment
+## Vercel deployment
 
-Deploy the Vite project to Vercel with its `api/analyze.ts` serverless function. Configure the environment variables in Vercel and select a model available to your key. The provider timeout is 60 seconds, the browser timeout is 70 seconds, and the function requests a 75-second maximum duration; ensure your Vercel plan and function settings support it. The in-memory rate limiter is best-effort per instance, not a distributed production quota; use platform-level protection before public production use.
+Import the repository and select the **Vite** framework preset. Set the project root to this repository, install command `npm ci`, build command `npm run build`, output directory `dist`, and Node.js 22.x. Set `GEMINI_API_KEY` as a sensitive server environment variable and `GEMINI_MODEL=gemini-4-hydrogen` for the intended environments. Do not put either secret in client-side variables. Redeploy after changing environment settings.
 
-## Security and limitations
+`api/analyze.ts` is the Node.js serverless endpoint; `vercel.json` requests a 75-second maximum duration. The provider timeout is 60 seconds and the browser timeout is 70 seconds. Confirm your plan and function settings permit that duration. The application caps JSON requests at 2.5 MB, below Vercel’s standard 4.5 MB function payload limit. Sharp must install its compatible Linux native binary during deployment; do not copy local `node_modules`. The app currently uses hash navigation and needs no SPA deep-link rewrite. Verify the deployed API and native image decode after deployment.
 
-Consent is required before submitting text to Gemini. Remove passwords, OTPs, financial details and other secrets. No account or permanent content storage is used by this application; the provider receives submitted content when enabled and may process it under its terms. No suspicious URL is opened, resolved or checked for reputation. Local patterns and AI output are fallible indicators, not proof of fraud or safety. The model treats content as untrusted data, but prompt-injection resistance cannot be guaranteed. No sensitive input is intentionally logged.
+## Privacy and security
 
-Text, email, URLs and consented screenshots are supported. PNG, JPEG and WebP files up to 5 MB are decoded and compressed locally before upload; the server validates and decodes image bytes again, keeping requests under the deployment body limit. Screenshot analysis requires Gemini; if unavailable, manually enter visible text for a local check. Each assessment now includes Tribunal perspectives and illustrative decision branches in the same request. The simulator switches branches locally without further API calls. Local-check branches are generic, deterministic guidance rather than personalized predictions.
+No authentication, database, analytics or permanent submission storage is implemented. Only the theme preference is stored locally. Explicit consent is required before content is transmitted to the AI endpoint; Google receives submitted content when Gemini is configured, subject to its terms. Remove passwords, OTPs, financial information and other sensitive details. Do not submit real secrets to a demo.
 
-## Decision checkpoint and recovery
+The server validates request shape, body size, image format and decoding, applies a timeout, and avoids intentionally logging submitted content. User content and image text are treated as untrusted evidence. Prompt injection and AI mistakes remain possible. In-memory rate limiting is **per instance**, can reset, and is not distributed abuse protection. Add platform-level protection and appropriate privacy controls before public production use.
 
-The investigation-aware Decision Firewall provides client-side checklists and does not block transactions. Completion is not proof of safety. Recovery selections remain in the browser and produce incident-specific guidance, including India’s official cybercrime reporting options. No recovery or checklist interactions make AI requests. Deterministic futures are category-aware illustrations, not predictions.
+## Demo for judges
 
-## Screenshot privacy
+1. Choose **Try a demo** and select a fictional example in the investigation workspace.
+2. Select **Run local check**—no key or provider availability is required.
+3. Review evidence and Tribunal perspectives.
+4. Choose and compare possible futures; they are illustrations, not predictions.
+5. Continue to the Decision Firewall and check verification steps.
+6. If someone has already acted, open Emergency Protocol for action-specific guidance.
 
-Screenshots may contain sensitive information. Remove private details before consenting. Image data is held in memory and sent to Gemini only for a consented request; it is not permanently stored by this application. Screenshot text may be misread. QR codes are not decoded and destinations are not verified or opened. Server-side image validation uses Sharp; deployment must support its native runtime dependency.
+## Limitations and roadmap
+
+Local indicators can miss scams or flag legitimate messages. AI output can be wrong; screenshot text may be misread. Risk labels are not calibrated probabilities. BEFORE cannot block transactions, guarantee detection or recovery, or predict the future. Provider availability, quota and latency vary. The deployed function, Linux Sharp binary and live multimodal assessment must be verified in the target Vercel environment. Future work may include stronger abuse protection, accessibility audits, broader localization and validated integrations—without implying those capabilities exist today.
+
+Built for **PromptWars × Sphoorthy Engineering College**.
