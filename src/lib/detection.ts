@@ -1,5 +1,5 @@
-import { categoryFutures } from './futures';
-﻿import type { Assessment } from './schema';
+import { categoryFutures } from './futures.js';
+﻿import type { Assessment } from './schema.js';
 const rules: [RegExp,string,string,string][] = [
  [/\b(urgent|immediately|act now|within \d+ (?:minutes|hours)|last chance|today only)\b/i,'Artificial urgency','Pressure to act quickly can discourage independent verification.','Urgency'],
  [/\b(arrest(?:ed)?|police case|legal action|account (?:blocked|suspended)|threat|jail)\b/i,'Threat or fear','Threatening consequences may be used to pressure a response.','Fear'],

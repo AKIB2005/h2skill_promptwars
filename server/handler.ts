@@ -1,7 +1,7 @@
 import sharp from 'sharp';
-import { requestSchema } from '../src/lib/schema';
-import { localAnalysis } from '../src/lib/detection';
-import { orchestrate, ProviderError, type EvidenceInput } from './providers';
+import { requestSchema } from '../src/lib/schema.js';
+import { localAnalysis } from '../src/lib/detection.js';
+import { orchestrate, ProviderError, type EvidenceInput } from './providers.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 const attempts = new Map<string,{count:number;until:number}>();
 export async function handler(req:IncomingMessage,res:ServerResponse){

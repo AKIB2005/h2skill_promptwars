@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/ocr-assets.mjs && tsc -b && vite build",
-    "typecheck": "tsc -b && tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck --strict --types node server/handler.ts api/analyze.ts",
+    "typecheck": "tsc -b && tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck --strict --types node api/analyze.ts",
     "test": "vitest run",
     "postinstall": "node scripts/ocr-assets.mjs"
   },

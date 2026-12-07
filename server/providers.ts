@@ -1,7 +1,7 @@
 ﻿import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { z } from 'zod';
-import { assessmentSchema, type Assessment } from '../src/lib/schema';
-import { systemPrompt } from './prompt';
+import { assessmentSchema, type Assessment } from '../src/lib/schema.js';
+import { systemPrompt } from './prompt.js';
 export type EvidenceInput={mode:'text';content:string;localSignals:unknown}|{mode:'image';mimeType:string;data:string};
 export class ProviderError extends Error {constructor(public kind:'timeout'|'unavailable'|'quota'|'auth'|'config'|'invalid'|'cancelled',public status?:number){super(kind)}}
 type Provider=(input:EvidenceInput,signal:AbortSignal)=>Promise<unknown>;

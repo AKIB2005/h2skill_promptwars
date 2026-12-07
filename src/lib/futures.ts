@@ -1,4 +1,4 @@
-import type { Assessment } from './schema';
+import type { Assessment } from './schema.js';
 type Future=Assessment['futures'][number];
 export function categoryFutures(content:string):Future[]{const c=content.toLowerCase();let action='Act on the request',risk='You may share information, money or access before verifying the sender.',later='If the request is deceptive, you could suffer a loss; a legitimate request may have a different outcome.',verify='Verify the request through an independently sourced contact.';
  if(/digital arrest|video arrest|police case/.test(c)){action='Comply with the threat';risk='You might send money or information under pressure.';later='If the threat is a scam, demands may continue and losses may increase.';verify='End contact and independently contact the relevant authorities.'}
